@@ -1,4 +1,4 @@
-.PHONY: install deps-update cargo-target-dir dist-dir build typecheck lint fmt test check run version install-local release release-tag release-push release-publish vibe-kernel-path vibe-kernel-set vibe-pull
+.PHONY: install deps-update cargo-target-dir dist-dir build typecheck lint fmt test check run version install-local release release-tag release-push release-publish
 
 PROJECT_NAME := $(notdir $(CURDIR))
 BIN_NAME := voxray
@@ -87,29 +87,3 @@ release-publish: cargo-target-dir dist-dir
 	cd "$(DIST_DIR)"; \
 	shasum -a 256 "$$archive" > "$$archive.sha256"; \
 	echo "Created $(DIST_DIR)/$$archive"
-
-vibe-kernel-path:
-	@test -f .vibe/KERNEL_SOURCE || { echo "Missing .vibe/KERNEL_SOURCE" >&2; exit 1; }
-	@sed -n '1p' .vibe/KERNEL_SOURCE
-
-vibe-kernel-set:
-	@mkdir -p .vibe; \
-	if [ -n "$(KERNEL)" ]; then kernel_root="$(KERNEL)"; else printf "Kernel path: "; read -r kernel_root; fi; \
-	test -f "$$kernel_root/tools/vibe-pull" || { echo "Invalid kernel path" >&2; exit 1; }; \
-	printf "%s\n" "$$kernel_root" > .vibe/KERNEL_SOURCE
-
-vibe-pull:
-	@test -f .vibe/KERNEL_SOURCE || { echo "Missing .vibe/KERNEL_SOURCE" >&2; exit 1; }
-	@kernel_root="$$(sed -n '1p' .vibe/KERNEL_SOURCE)"; python3 "$$kernel_root/tools/vibe-pull" .
-
-# VIBE:KERNEL_MAKE_START
-
-.PHONY: vibe-propose
-
-vibe-propose:
-	@test -f .vibe/KERNEL_SOURCE || { echo "Missing .vibe/KERNEL_SOURCE. Run: make vibe-kernel-set" >&2; exit 1; }
-	@kernel_root="$$(sed -n '1p' .vibe/KERNEL_SOURCE)"; \
-	test -f "$$kernel_root/tools/vibe-propose" || { echo "Missing $$kernel_root/tools/vibe-propose. Update the kernel source first." >&2; exit 1; }; \
-	python3 "$$kernel_root/tools/vibe-propose" .
-
-# VIBE:KERNEL_MAKE_END

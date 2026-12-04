@@ -12,17 +12,21 @@ Install the latest GitHub Release on Apple Silicon macOS.
 curl -fsSL https://raw.githubusercontent.com/RoTorEx/voxray/main/scripts/install.sh | sh
 ```
 
-The installer verifies the archive checksum, keeps existing configuration, and
-adds `~/.toolbelt/voxray/bin` to your shell's `PATH`. Open a new terminal or use
-the `PATH` command printed by the installer. These first commands work before
-configuration.
+The installer verifies the pinned archive and candidate version and adds the
+selected home's `bin/` to your shell's `PATH`. The public default is `~/.voxray`.
+Pass `--dir "$HOME/.toolbelt/voxray"` on a Mac with a Toolbelt installation.
+`--dir` takes precedence over `VOXRAY_INSTALL_DIR`. These first commands work
+before configuration.
 
 ```sh
 voxray --version
 voxray --help
 ```
 
-Use `voxray update` when you want to install a newer release.
+Use `voxray update` to install the stable release into its active home. Runtime
+selection uses `VOXRAY_HOME` or the installation found through the executable.
+Existing custom installations also retain the home derived from their executable.
+Updates preserve configuration, capture jobs, credentials and shell settings.
 
 ## Quickstart
 
@@ -32,7 +36,7 @@ On a fresh installation, create a starter configuration.
 voxray setup-config
 ```
 
-Set `calls_dir` in the `[default]` section of `~/.toolbelt/voxray/config.toml`
+Set `calls_dir` in the `[default]` section of the selected home's `config.toml`
 to an absolute directory path such as `/Users/you/Documents/Calls`. Replace
 `/path/to/call.m4a` with the absolute path to a local audio file.
 

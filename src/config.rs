@@ -336,7 +336,12 @@ fn validate_profile(name: &str, profile: &Profile) -> Result<()> {
 }
 
 pub fn app_home() -> Result<PathBuf> {
-    let exe = std::env::current_exe().context("Failed to determine executable path")?;
+    if let Some(home) = std::env::var_os("VOXRAY_HOME").filter(|home| !home.is_empty()) {
+        return Ok(home.into());
+    }
+    let exe = std::env::current_exe()
+        .and_then(|path| path.canonicalize())
+        .context("Failed to determine executable path")?;
     app_home_from_executable(&exe)
 }
 

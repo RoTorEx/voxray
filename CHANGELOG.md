@@ -4,6 +4,9 @@ Tracks real product progress.
 
 ## [Unreleased]
 
+- Mark public and custom homes. The built-in updater verifies the pinned stable archive and native version before replacing the selected executable. Installer progress goes to stderr so JSON output can be parsed directly.
+- Verify the exact stable or prerelease asset set and delivery channel on GitHub.
+
 ## [0.7.2] - 2026-11-03
 
 - Preserve feedback uploads for calls whose audio has already been removed by

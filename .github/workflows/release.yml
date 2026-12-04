@@ -21,6 +21,9 @@ jobs:
       - name: Verify release version
         shell: bash
         run: |
+          number='(0|[1-9][0-9]*)'
+          tag="^v$number\.$number\.$number(-(alpha|beta|rc)\.$number)?$"
+          [[ "$GITHUB_REF_NAME" =~ $tag ]]
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
           test "$GITHUB_REF_NAME" = "v$version"
 
@@ -36,9 +39,9 @@ jobs:
         run: |
           sh scripts/install.sh \
             --archive "$DIST_DIR/voxray-macos-aarch64.tar.gz" \
-            --install-dir "$INSTALL_DIR" \
+            --dir "$INSTALL_DIR" \
             --no-path-update
-          "$INSTALL_DIR/bin/voxray" --version
+          test "$("$INSTALL_DIR/bin/voxray" --version)" = "$("$INSTALL_DIR/bin/voxray" -V)"
 
       - name: Upload release assets
         uses: actions/upload-artifact@v6
@@ -68,12 +71,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          set -euo pipefail
+          latest_tag() {
+            local result
+            if result=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>&1); then
+              printf '%s\n' "$result"
+            elif [[ "$result" != *"HTTP 404"* ]]; then
+              printf '%s\n' "$result" >&2
+              return 1
+            fi
+          }
+          expected_latest=$(latest_tag)
+          prerelease=false
+          flags=(--latest)
+          case "$GITHUB_REF_NAME" in
+            *-alpha.*|*-beta.*|*-rc.*)
+              prerelease=true
+              flags=(--prerelease --latest=false)
+              ;;
+            *) expected_latest=$GITHUB_REF_NAME ;;
+          esac
           files=(release-assets/*)
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
-              --verify-tag \
-              --title "$GITHUB_REF_NAME" \
-              --generate-notes
-          fi
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+            --verify-tag "${flags[@]}" --title "$GITHUB_REF_NAME" --generate-notes
+          test "$(gh release view "$GITHUB_REF_NAME" --json isPrerelease --jq .isPrerelease)" = "$prerelease"
+          diff -u <(printf '%s\n' "${files[@]##*/}" | sort) \
+            <(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | sort)
+          downloaded=$(mktemp -d)
+          trap 'rm -rf "$downloaded"' EXIT
+          gh release download "$GITHUB_REF_NAME" --dir "$downloaded"
+          (cd "$downloaded" && sha256sum --check voxray-macos-*.tar.gz.sha256)
+          cmp release-assets/voxray-install.sh "$downloaded/voxray-install.sh"
+          test "$(latest_tag)" = "$expected_latest"

@@ -4,6 +4,8 @@ Tracks real product progress.
 
 ## [Unreleased]
 
+- Use -V for version, -v for diagnostics on stderr, and --help for help.
+
 - Mark public and custom homes. The built-in updater verifies the pinned stable archive and native version before replacing the selected executable. Installer progress goes to stderr so JSON output can be parsed directly.
 - Verify the exact stable or prerelease asset set and delivery channel on GitHub.
 

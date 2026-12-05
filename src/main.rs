@@ -103,6 +103,11 @@ fn main() {
             return;
         }
     };
+    if cli.verbose
+        && let Ok(home) = config::app_home()
+    {
+        eprintln!("Voxray home: {}", home.display());
+    }
     if matches!(&cli.command, Commands::Profiles | Commands::Jobs(_)) {
         match jobs::dispatch(&cli.command) {
             Ok(data) => {

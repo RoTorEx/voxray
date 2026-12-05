@@ -7,7 +7,14 @@ use crate::workflow::Stage;
 #[command(name = "voxray")]
 #[command(version = env!("CARGO_PKG_VERSION"))]
 #[command(about = "Store, transcribe, and review call recordings")]
+#[command(
+    disable_help_flag = true,
+    arg(clap::Arg::new("help").long("help").global(true).action(clap::ArgAction::Help).help("Print help"))
+)]
 pub struct Cli {
+    /// Show diagnostic context on stderr.
+    #[arg(short = 'v', long, global = true)]
+    pub verbose: bool,
     /// Never prompt or read stdin
     #[arg(long, global = true)]
     pub non_interactive: bool,

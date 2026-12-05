@@ -4,6 +4,8 @@ Tracks real product progress.
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-05
+
 - Use -V for version, -v for diagnostics on stderr, and --help for help.
 
 - Mark public and custom homes. The built-in updater verifies the pinned stable archive and native version before replacing the selected executable. Installer progress goes to stderr so JSON output can be parsed directly.
